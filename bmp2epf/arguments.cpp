@@ -102,7 +102,7 @@ void Arguments::parse_named_field(std::string name, std::string val)
 	}
 	auto itr = m_named_fields.find(name);
 	if (itr == m_named_fields.end())
-		throw std::exception((std::string("Invalid argument: " + name).data()));
+		throw usage_exception(std::string("Invalid argument: ") + name);
 	*(itr->second) = val;
 
 }
