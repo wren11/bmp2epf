@@ -3,6 +3,9 @@
 #include <assert.h>
 #include <stdio.h>
 #include <algorithm>
+#include <cstring>
+#include <stdexcept>
+#include <sys/stat.h>
 #include "exceptions.h"
 
 
@@ -51,7 +54,7 @@ bool EpfFile::create_raw_data(std::vector<uint8_t>* out)
 		{
 			auto itr = m_pixel_index.find(pixel);
 			if (itr == m_pixel_index.end())
-				throw std::exception("Pallete colors count is not enought for image");
+				throw std::runtime_error("Pallete colors count is not enought for image");
 
 			push(itr->second);
 		}
@@ -137,7 +140,7 @@ void EpfFile::create_pallete_from_frame_data()
 	m_pallete.insert(m_pallete.end(), new_pallete.begin(), new_pallete.end());
 
 	if (m_pallete.size() > 256)
-		throw std::exception("pallete size is bigger than 256 colors");
+		throw std::runtime_error("pallete size is bigger than 256 colors");
 
 	create_pixel_index();
 	
@@ -147,7 +150,7 @@ void EpfFile::create_pallete_from_frame_data()
 void EpfFile::create_tbl_data()
 {
 	m_tbl.clear();
-	for (int i = 0; i < m_frames.size(); ++i)
+	for (size_t i = 0; i < m_frames.size(); ++i)
 	{
 		m_tbl.push_back(0x37);
 		m_tbl.push_back(0x46); 
@@ -206,7 +209,7 @@ void save_pallete_to_file(std::string filename, const std::vector<Pixel> &pallet
 {
 	FILE* palf = fopen(filename.c_str(), "wb");
 	if (!palf)
-		throw std::exception((std::string("Cant open ") + filename + " to save pallete").c_str());
+		throw std::runtime_error(std::string("Cant open ") + filename + " to save pallete");
 	assert(pallete.size() == 256);
 
 	for (Pixel p : pallete)

@@ -5,6 +5,7 @@
 #include "exceptions.h"
 #include "GdiFIle.h"
 #include <algorithm>
+#include <stdexcept>
 
 using namespace std;
 
@@ -14,11 +15,16 @@ void process(const Arguments &args)
 	int min_height = 0;
 
 	EpfFile epf;
-	for (int i = 0; i < args.input_count(); ++i)
+	for (size_t i = 0; i < args.input_count(); ++i)
 	{
 		BmpData bmp_data;
 		gdi_extract(args.filename(i), &bmp_data);
-		Rect r = { 0, bmp_data.m_width, 0,  bmp_data.m_height };
+		Rect r = {
+			0,
+			static_cast<uint16_t>(bmp_data.m_width),
+			0,
+			static_cast<uint16_t>(bmp_data.m_height)
+		};
 		epf.append_frame(r, bmp_data.m_data);
 		min_width = max(min_width, bmp_data.m_width);
 		min_height = max(min_height, bmp_data.m_height);
@@ -28,14 +34,14 @@ void process(const Arguments &args)
 	{
 		uint32_t width = atoi(args.width().c_str());
 		uint32_t height = atoi(args.height().c_str());
-		if (height >> 0xFFFF)
+		if (height > 0xFFFF)
 			throw usage_exception("Invalid height");
-		if (width >> 0xFFFF)
+		if (width > 0xFFFF)
 			throw usage_exception("Invalid width");
-		epf.set_size(width, height);
+		epf.set_size(static_cast<uint16_t>(width), static_cast<uint16_t>(height));
 	}
 	else
-		epf.set_size(min_width, min_height);
+		epf.set_size(static_cast<uint16_t>(min_width), static_cast<uint16_t>(min_height));
 	
 	if (!args.pallete_file().empty())
 	{
@@ -81,7 +87,7 @@ void process(const Arguments &args)
 
 	FILE* tblf = fopen(tbl_name.c_str(), "wb");
 	if (!tblf)
-		throw exception((string("cant open tbl file ") + tbl_name + "for writing").c_str());
+		throw runtime_error(string("cant open tbl file ") + tbl_name + "for writing");
 	fwrite(tbl_data.data(), tbl_data.size(), 1, tblf);
 	fclose(tblf);
 
@@ -114,13 +120,11 @@ int main(int argc, const char** argv )
 	{
 		std::cout << e.what() << endl;
 		Arguments().print_usage();
-		system("pause");
 		return -1;
 	}
 	catch (const exception& e)
 	{
 		std::cout << e.what() << endl;
-		system("pause");
 		return -1;
 	}
 

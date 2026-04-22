@@ -1,13 +1,14 @@
 #pragma once
 #include <exception>
 #include <string>
+#include <stdexcept>
 
 
-class usage_exception: public std::exception
+class usage_exception : public std::runtime_error
 {
 public:
-	usage_exception(const char* v) : std::exception(v) {};
-	usage_exception(std::string v) : std::exception(v.c_str()) {};
+	explicit usage_exception(const char* v) : std::runtime_error(v) {}
+	explicit usage_exception(const std::string& v) : std::runtime_error(v) {}
 };
 
 
